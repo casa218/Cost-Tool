@@ -155,19 +155,58 @@ describe("food cost", () => {
     expect(costDish(byWeight, "d").batchCost).toBeCloseTo(15.8 * 0.01, 5);
   });
 
-  it("costs a tablespoon from the millilitres stored for that ingredient", () => {
-    const db = database(
+  it("costs a tablespoon as 15 ml without asking", () => {
+    const oil = database(
       [dish({ id: "d", lines: [line({ ingredientId: "oil", quantity: 1, unit: "tbsp" })] })],
       [product({ id: "oil", price: 100, packLabel: "l" })],
-      [ingredient({ id: "oil", name: "Olive oil", productIds: ["oil"], tablespoonMl: 15 })],
+      [ingredient({ id: "oil", name: "Olive oil", productIds: ["oil"], tablespoonMl: null })],
     );
-    expect(costDish(db, "d").batchCost).toBeCloseTo(1.5, 5);
-    const salt = database(
-      [dish({ id: "d", lines: [line({ ingredientId: "salt", quantity: 1, unit: "tbsp" })] })],
-      [product({ id: "salt", price: 3, packLabel: "kg" })],
-      [ingredient({ id: "salt", productIds: ["salt"], tablespoonMl: null })],
+    const one = costDish(oil, "d");
+    expect(one.batchComplete).toBe(true);
+    expect(one.batchCost).toBeCloseTo(1.5, 5);
+
+    oil.dishes[0].lines[0].quantity = 0.5;
+    expect(costDish(oil, "d").batchCost).toBeCloseTo(0.75, 5);
+
+    oil.dishes[0].lines[0].quantity = 1;
+    oil.ingredients[0].tablespoonMl = 1;
+    expect(costDish(oil, "d").batchCost).toBeCloseTo(1.5, 5);
+  });
+
+  it("costs a teaspoon as 5 ml without asking", () => {
+    const oil = database(
+      [dish({ id: "d", lines: [line({ ingredientId: "oil", quantity: 1, unit: "tsp" })] })],
+      [product({ id: "oil", price: 100, packLabel: "l" })],
+      [ingredient({ id: "oil", name: "Olive oil", productIds: ["oil"], teaspoonMl: null, tablespoonMl: null })],
     );
-    expect(costDish(salt, "d").lines[0].issues).toContain("need-tablespoon");
+    const one = costDish(oil, "d");
+    expect(one.batchComplete).toBe(true);
+    expect(one.batchCost).toBeCloseTo(0.5, 5);
+
+    oil.dishes[0].lines[0].quantity = 0.5;
+    expect(costDish(oil, "d").batchCost).toBeCloseTo(0.25, 5);
+  });
+
+  it("costs a cup as 240 ml and a pinch as 0.3 ml without asking", () => {
+    const cup = database(
+      [dish({ id: "d", lines: [line({ ingredientId: "oil", quantity: 1, unit: "cup" })] })],
+      [product({ id: "oil", price: 100, packLabel: "l" })],
+      [ingredient({ id: "oil", name: "Olive oil", productIds: ["oil"], cupMl: 1 })],
+    );
+    expect(costDish(cup, "d").batchComplete).toBe(true);
+    expect(costDish(cup, "d").batchCost).toBeCloseTo(24, 5);
+    cup.dishes[0].lines[0].quantity = 0.5;
+    expect(costDish(cup, "d").batchCost).toBeCloseTo(12, 5);
+
+    const pinch = database(
+      [dish({ id: "d", lines: [line({ ingredientId: "oil", quantity: 1, unit: "pinch" })] })],
+      [product({ id: "oil", price: 100, packLabel: "l" })],
+      [ingredient({ id: "oil", name: "Olive oil", productIds: ["oil"], pinchMl: null })],
+    );
+    expect(costDish(pinch, "d").batchComplete).toBe(true);
+    expect(costDish(pinch, "d").batchCost).toBeCloseTo(0.03, 5);
+    pinch.dishes[0].lines[0].quantity = 0.5;
+    expect(costDish(pinch, "d").batchCost).toBeCloseTo(0.015, 5);
   });
 
   it("flows a preparation into the dish that uses it", () => {

@@ -14,10 +14,6 @@ export type BridgePrompt =
   | { kind: "count-per-kg"; productId: string; question: string }
   | { kind: "grams-per-each"; productId: string; question: string }
   | { kind: "usable"; productId: string; question: string }
-  | { kind: "tablespoon-ml"; ingredientId: string; question: string }
-  | { kind: "teaspoon-ml"; ingredientId: string; question: string }
-  | { kind: "cup-ml"; ingredientId: string; question: string }
-  | { kind: "pinch-ml"; ingredientId: string; question: string }
   | { kind: "grams-per-litre"; ingredientId: string; question: string }
   | { kind: "portion-size"; dishId: string; unit: "g" | "ml"; question: string };
 
@@ -152,34 +148,6 @@ function bridgeFor(
       kind: "usable",
       productId: product.id,
       question: `${product.nameEn} is sold as a ${product.packLabel || "pack"}. How much usable food is in it?`,
-    };
-  }
-  if (issues.includes("need-tablespoon") && ingredient) {
-    return {
-      kind: "tablespoon-ml",
-      ingredientId: ingredient.id,
-      question: `How many millilitres are in 1 tablespoon of ${name}?`,
-    };
-  }
-  if (issues.includes("need-teaspoon") && ingredient) {
-    return {
-      kind: "teaspoon-ml",
-      ingredientId: ingredient.id,
-      question: `How many millilitres are in 1 teaspoon of ${name}?`,
-    };
-  }
-  if (issues.includes("need-cup") && ingredient) {
-    return {
-      kind: "cup-ml",
-      ingredientId: ingredient.id,
-      question: `How many millilitres are in 1 cup of ${name}?`,
-    };
-  }
-  if (issues.includes("need-pinch") && ingredient) {
-    return {
-      kind: "pinch-ml",
-      ingredientId: ingredient.id,
-      question: `How many millilitres are in 1 pinch of ${name}?`,
     };
   }
   if (issues.includes("need-grams-per-litre") && ingredient) {

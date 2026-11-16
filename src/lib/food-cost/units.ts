@@ -66,26 +66,25 @@ export function measureOf(quantity: number, unit: string): Measure | null {
   }
 }
 
-/** Millilitres in one of these spoon units, for this ingredient. Teaspoons and cups follow the tablespoon when that is the only answer on file. */
-export function spoonMillilitres(ingredient: Ingredient, unit: string): number | null {
-  if (unit === "tbsp") return positive(ingredient.tablespoonMl);
-  if (unit === "tsp") {
-    return positive(ingredient.teaspoonMl) ?? scale(ingredient.tablespoonMl, 1 / 3);
-  }
-  if (unit === "cup") {
-    return positive(ingredient.cupMl) ?? scale(ingredient.tablespoonMl, 16);
-  }
-  if (unit === "pinch") return positive(ingredient.pinchMl);
+/** A culinary teaspoon. One teaspoon is 5 ml, so half a teaspoon is 2.5 ml. This is not asked. */
+export const TEASPOON_ML = 5;
+
+/** A culinary tablespoon. One tablespoon is 15 ml, so half a tablespoon is 7.5 ml. This is not asked. */
+export const TABLESPOON_ML = 15;
+
+/** A US cup. One cup is 240 ml, so half a cup is 120 ml. This is not asked. */
+export const CUP_ML = 240;
+
+/** A pinch. One pinch is 0.3 ml, so half a pinch is 0.15 ml. This is not asked. */
+export const PINCH_ML = 0.3;
+
+/** Millilitres in one spoon. These are fixed. Bunch and piece counts are not spoons. */
+export function spoonMillilitres(_ingredient: Ingredient, unit: string): number | null {
+  if (unit === "tsp") return TEASPOON_ML;
+  if (unit === "tbsp") return TABLESPOON_ML;
+  if (unit === "cup") return CUP_ML;
+  if (unit === "pinch") return PINCH_ML;
   return null;
-}
-
-function positive(value: number | null): number | null {
-  return value != null && value > 0 ? value : null;
-}
-
-function scale(value: number | null, factor: number): number | null {
-  const base = positive(value);
-  return base == null ? null : base * factor;
 }
 
 /** What one purchase of this product contains. A recorded usable amount wins over the pack label. */

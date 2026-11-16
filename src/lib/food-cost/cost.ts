@@ -248,9 +248,7 @@ function priceQuantity(
   let measure: Measure | null;
   if (isSpoon(unit)) {
     const ml = spoonMillilitres(ingredient, unit);
-    if (ml == null) {
-      return { cost: null, issue: spoonIssue(unit) };
-    }
+    if (ml == null) return { cost: null, issue: "unknown-unit" };
     measure = { kind: "volume", ml: quantity * ml };
   } else {
     measure = measureOf(quantity, unit);
@@ -261,13 +259,6 @@ function priceQuantity(
   const converted = convert(measure, basis, product, ingredient);
   if (converted.issue || converted.units == null) return { cost: null, issue: converted.issue };
   return { cost: price * converted.units };
-}
-
-function spoonIssue(unit: string): IssueCode {
-  if (unit === "tsp") return "need-teaspoon";
-  if (unit === "cup") return "need-cup";
-  if (unit === "pinch") return "need-pinch";
-  return "need-tablespoon";
 }
 
 /** How many purchases this measure needs. */
